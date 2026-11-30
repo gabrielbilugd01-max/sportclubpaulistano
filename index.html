@@ -1613,6 +1613,82 @@
         <p class="status-msg" id="shopMsg" role="status" aria-live="polite"></p>
       </div>
     </section>
+    <section class="qr-compra" aria-labelledby="qr-compra-titulo">
+  <style>
+    .qr-compra { max-width: 960px; margin: 32px auto 0; padding: 0 16px; }
+    .qr-compra h3 { margin: 0 0 6px; text-align: center; }
+    .qr-compra__sub { margin: 0 0 20px; text-align: center; opacity: .8; }
+    .qr-compra__grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+    .qr-card { background: #f3f4f6; color: #111827; border-radius: 22px; padding: 14px; box-shadow: 0 8px 22px rgba(11, 31, 58, .18); text-align: left; }
+    .qr-card__box { background: #fff; border-radius: 16px; padding: 12px; }
+    .qr-card__box svg { display: block; width: 100%; height: auto; }
+    .qr-card__nome { margin: 12px 4px 2px; font-weight: 700; font-size: 1.05rem; }
+    .qr-card__info { margin: 0 4px 10px; font-size: .9rem; color: #4b5563; }
+    .qr-card__btn { display: block; text-align: center; padding: 12px; border-radius: 12px; background: #16a34a; color: #fff; font-weight: 700; text-decoration: none; }
+  </style>
+
+  <h3 id="qr-compra-titulo">Compre pelo QR code</h3>
+  <p class="qr-compra__sub">Aponte a câmera do celular para o QR code da camisa e o pedido abre pronto no WhatsApp do clube.</p>
+  <div class="qr-compra__grid" id="qr-compra-grid"></div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+  <script>
+  (function () {
+    var WHATSAPP = "5581995925511";
+    var CAMISAS = [
+      { nome: "Camisa 1 · Amarela", preco: "R$ 100 (sócio R$ 80)", cor: "#facc15", listra: "#1d4ed8" },
+      { nome: "Camisa 2 · Azul", preco: "R$ 100 (sócio R$ 80)", cor: "#1d4ed8", listra: "#facc15" }
+    ];
+    var grid = document.getElementById("qr-compra-grid");
+    if (!grid) return;
+    function link(c) {
+      var msg = "Olá! Quero comprar a " + c.nome.replace("·", "-") + " (" + c.preco + "). Tamanho: ___";
+      return "https://wa.me/" + WHATSAPP + "?text=" + encodeURIComponent(msg);
+    }
+    function camisaIcone(c, cx, cy, s) {
+      var k = s / 100, x = cx - 50 * k, y = cy - 50 * k;
+      return '<g transform="translate(' + x + ' ' + y + ') scale(' + k + ')">' +
+        '<rect x="0" y="0" width="100" height="100" rx="18" fill="#fff"/>' +
+        '<path d="M32 18 L10 32 L20 48 L30 42 L30 84 L70 84 L70 42 L80 48 L90 32 L68 18 Q50 30 32 18 Z" fill="' + c.cor + '" stroke="#0b2a6b" stroke-width="4" stroke-linejoin="round"/>' +
+        '<rect x="30" y="52" width="40" height="8" fill="' + c.listra + '"/>' +
+        '<rect x="30" y="68" width="40" height="8" fill="' + c.listra + '"/>' +
+        '</g>';
+    }
+    function desenhar(c) {
+      var qr = qrcode(0, "H");
+      qr.addData(link(c));
+      qr.make();
+      var n = qr.getModuleCount(), q = 4, tam = n + q * 2, d = "";
+      var meio = tam / 2, area = n * 0.22;
+      for (var r = 0; r < n; r++) {
+        for (var col = 0; col < n; col++) {
+          if (!qr.isDark(r, col)) continue;
+          var px = col + q + 0.5, py = r + q + 0.5;
+          if (Math.abs(px - meio) < area && Math.abs(py - meio) < area) continue;
+          var canto = (r < 7 && col < 7) || (r < 7 && col >= n - 7) || (r >= n - 7 && col < 7);
+          if (canto) {
+            d += '<rect x="' + (px - 0.5) + '" y="' + (py - 0.5) + '" width="1" height="1" fill="#1f2937"/>';
+          } else {
+            d += '<circle cx="' + px + '" cy="' + py + '" r="0.46" fill="#1f2937"/>';
+          }
+        }
+      }
+      return '<svg viewBox="0 0 ' + tam + ' ' + tam + '" role="img" aria-label="QR code para pedir a ' + c.nome + ' pelo WhatsApp">' +
+        '<rect width="' + tam + '" height="' + tam + '" fill="#fff"/>' + d + camisaIcone(c, meio, meio, area * 2.1) + '</svg>';
+    }
+    CAMISAS.forEach(function (c) {
+      var card = document.createElement("div");
+      card.className = "qr-card";
+      card.innerHTML =
+        '<div class="qr-card__box">' + desenhar(c) + '</div>' +
+        '<p class="qr-card__nome">' + c.nome + '</p>' +
+        '<p class="qr-card__info">' + c.preco + ' · sem entrega</p>' +
+        '<a class="qr-card__btn" href="' + link(c) + '" target="_blank" rel="noopener">Pedir pelo WhatsApp</a>';
+      grid.appendChild(card);
+    });
+  })();
+  </script>
+    </section>
 
     <!-- Central de Apoio: Pix + Cadastro Oficial -->
     <section id="apoio">
